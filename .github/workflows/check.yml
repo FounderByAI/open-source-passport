@@ -1,0 +1,35 @@
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test test/*.test.mjs
+      - name: Check desktop and mobile in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ui" --no-audit --no-fund --ignore-scripts --no-save playwright-core@1.56.1
+          cp .github/checks/browser.mjs "$RUNNER_TEMP/ui/"
+          python3 -m http.server 8147 --bind 127.0.0.1 > "$RUNNER_TEMP/site.log" 2>&1 &
+          trap 'kill "$!" || true' EXIT
+          curl -sSf --retry 5 --retry-connrefused http://127.0.0.1:8147/ -o /dev/null
+          CHROME_PATH="$(command -v google-chrome)" node "$RUNNER_TEMP/ui/browser.mjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-views
+          path: views/*.png
+          retention-days: 2
+          if-no-files-found: ignore

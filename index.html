@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Find your merged public contributions, verify release tags and download an illustrated passport."><meta name="referrer" content="no-referrer">
+<title>Open Source Passport</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./styles.css">
+<script type="module" src="./app.mjs"></script></head>
+<body><main><header id="brand"><h1>Open Source Passport</h1></header>
+<noscript>Enable JavaScript to use this tool.</noscript>
+<form class="tools" id="search">
+ <label><span aria-hidden="true">@</span><input id="login" maxlength="39" autocomplete="off" spellcheck="false" aria-label="GitHub username" required value="FounderByAI"></label>
+ <button class="primary" id="find">Find PRs</button><button type="button" id="share">Share</button>
+</form>
+<p class="status" id="status" role="status"></p>
+<section id="results" hidden>
+ <div id="book"></div>
+ <div id="pager" class="tools"><button id="prev" aria-label="Previous">←</button><span id="counter"></span><button id="next" aria-label="Next">→</button></div>
+ <div class="columns"><article><h2 id="heading"></h2><p id="count" class="small"></p><div id="list"></div><button id="more" hidden></button></article>
+ <aside><h2 id="export"></h2><button class="primary" id="save"></button><button id="embed"></button><p class="small" id="note"></p></aside></div>
+</section>
+<dialog id="guide"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2>README</h2><p id="steps"></p><textarea id="snippet" rows="4" readonly aria-label="Markdown"></textarea><button id="copy" class="primary"></button></dialog>
+<footer><span id="privacy"></span><a href="https://github.com/FounderByAI">FounderByAI</a></footer>
+</main></body></html>
