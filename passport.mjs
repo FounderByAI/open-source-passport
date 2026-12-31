@@ -22,27 +22,69 @@ export function normalize(items,user,known=[]){
  }
  return [...out.values()]
 }
-export function stampOrder(prs){
+// The account as GitHub spells it, with the numeric id that gives the passport its number and photo.
+export function holder(items,user){
+ const u=items.find(x=>x.user?.login?.toLowerCase()===user.toLowerCase())?.user;
+ return u&&Number.isSafeInteger(u.id)?{login:u.login,id:u.id}:{login:u?.login??user}
+}
+// A README image cannot load other files, so the avatar goes inside the SVG. Without it a silhouette is drawn.
+export async function photo(id,load=fetch){
+ if(!id)return '';
+ try{
+  const res=await load('https://avatars.githubusercontent.com/u/'+id+'?s=240&v=4',{signal:AbortSignal.timeout(8000),credentials:'omit',referrerPolicy:'no-referrer'});
+  const type=res.headers.get('content-type')?.split(';')[0];
+  if(!res.ok||!/^image\/(png|jpeg|gif|webp)$/.test(type))return '';
+  const bytes=new Uint8Array(await res.arrayBuffer());if(bytes.length>400000)return '';
+  let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return 'data:'+type+';base64,'+btoa(s)
+ }catch{return ''}
+}
+// Pinned projects come first, then one stamp per project, then the rest.
+export function stampOrder(prs,pins=[]){
  const seen=new Set(),first=[],rest=[];
  for(const item of prs){
   const key=item.repo.toLowerCase();
   (seen.has(key)?rest:first).push(item);seen.add(key)
  }
- return first.concat(rest)
+ const rank=pins.map(p=>p.toLowerCase());
+ const place=p=>{const i=rank.indexOf(p.repo.toLowerCase());return i<0?rank.length:i};
+ return first.sort((a,b)=>place(a)-place(b)).concat(rest)
 }
-// A later release date alone says nothing about commit ancestry.
-export async function releases(pr,api,signal){
+const PAGES=3,COMPARES=6;
+// Oldest release after the merge whose history has the merge commit. A later date alone proves nothing.
+// `partial` means older releases or candidates were left unchecked, so an earlier match is possible.
+export async function firstRelease(pr,api,signal){
  if(!repoOK(pr.repo)||!Number.isSafeInteger(pr.n))throw Error('Invalid PR');
  const base='repos/'+pr.repo;
  const item=await api(base+'/pulls/'+pr.n,signal);
  if(!item.merged_at||!/^[a-f0-9]{40}$/.test(item.merge_commit_sha))throw Error('Missing merge commit');
- const recent=await api(base+'/releases?per_page=10',signal);
- const results=[];
- for(const tag of recent.filter(t=>!t.draft&&t.published_at>=item.merged_at&&typeof t.tag_name==='string').slice(0,4)){
-   const v=tag.tag_name;
-   if(!v||v==='.'||v==='..')continue;
-   const match=await api(base+'/compare/'+item.merge_commit_sha+'...'+encodeURIComponent(v)+'?per_page=1',signal);
-   if(match.status==='ahead'||match.status==='identical')results.push({name:v,pre:!!tag.prerelease})
+ const merged=Date.parse(item.merged_at),all=[];
+ let partial=false;
+ for(let page=1;;page++){
+  const batch=await api(base+'/releases?per_page=100&page='+page,signal);
+  all.push(...batch);
+  // The list is not strictly sorted by date, so stop only when a whole page is older than the merge.
+  if(batch.length<100||batch.every(r=>Date.parse(r.published_at)<merged))break;
+  if(page===PAGES){partial=true;break}
  }
- return results
+ const later=all.filter(r=>!r.draft&&typeof r.tag_name==='string'&&!/^\.{0,2}$/.test(r.tag_name)&&Date.parse(r.published_at)>=merged)
+  .sort((a,b)=>Date.parse(a.published_at)-Date.parse(b.published_at));
+ // In a monorepo, name@1.0.0 may be an unrelated package, so tags of the project itself go first.
+ const own=r=>!/[@/]/.test(r.tag_name);
+ const found=[];
+ let checked=0;
+ let previewIsProject=false;
+ for(const r of [...later.filter(own),...later.filter(r=>!own(r))]){
+  if(previewIsProject&&!own(r))break;
+  // Once a preview matched, only a stable release adds information.
+  if(found.length&&r.prerelease)continue;
+  if(checked===COMPARES){partial=true;break}
+  checked++;
+  const match=await api(base+'/compare/'+item.merge_commit_sha+'...'+encodeURIComponent(r.tag_name)+'?per_page=1',signal);
+  if(match.status!=='ahead'&&match.status!=='identical')continue;
+  found.push({name:r.tag_name,pre:!!r.prerelease,day:r.published_at.slice(0,10)});
+  if(!r.prerelease)break;
+  previewIsProject=own(r)
+ }
+ return {found,partial,published:all.length>0}
 }

@@ -1,0 +1,33 @@
+name: Open Source Passport
+description: Keep an SVG passport of your merged public pull requests up to date in your profile README
+author: FounderByAI
+branding:
+  icon: book-open
+  color: green
+inputs:
+  user:
+    description: GitHub username. Defaults to the owner of the repository
+    default: ${{ github.repository_owner }}
+  output:
+    description: Where to write the SVG
+    default: passport.svg
+  pin:
+    description: Projects to stamp first, for example "facebook/react, vitejs/vite"
+    default: ''
+  lang:
+    description: en or ru
+    default: en
+  token:
+    description: Token for reading public pull requests
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        PASSPORT_USER: ${{ inputs.user }}
+        PASSPORT_OUTPUT: ${{ inputs.output }}
+        PASSPORT_PIN: ${{ inputs.pin }}
+        PASSPORT_LANG: ${{ inputs.lang }}
+      run: node "$GITHUB_ACTION_PATH/generate.mjs" "$PASSPORT_USER" "$PASSPORT_OUTPUT"

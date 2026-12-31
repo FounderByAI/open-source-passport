@@ -1,21 +1,34 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Find your merged public contributions, verify release tags and download an illustrated passport."><meta name="referrer" content="no-referrer">
-<title>Open Source Passport</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./styles.css">
-<script type="module" src="./app.mjs"></script></head>
-<body><main><header id="brand"><h1>Open Source Passport</h1></header>
+<meta property="og:title" content="Open Source Passport"><meta property="og:description" content="Your merged pull requests as passport stamps. Enter a GitHub username, export the SVG.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://founderbyai.github.io/open-source-passport/"><meta property="og:image" content="https://founderbyai.github.io/open-source-passport/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1c6680" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0f2c3b" media="(prefers-color-scheme:dark)">
+<title>Open Source Passport</title><link rel="icon" href="./icon.svg">
+<link rel="preload" href="./fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="./fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./styles.css"><script type="module" src="./app.mjs"></script></head>
+<body><div id="sky" aria-hidden="true"></div>
+<header id="brand"><h1>Open Source Passport</h1></header>
 <noscript>Enable JavaScript to use this tool.</noscript>
-<form class="tools" id="search">
- <label><span aria-hidden="true">@</span><input id="login" maxlength="39" autocomplete="off" spellcheck="false" aria-label="GitHub username" required value="FounderByAI"></label>
- <button class="primary" id="find">Find PRs</button><button type="button" id="share">Share</button>
-</form>
-<p class="status" id="status" role="status"></p>
-<section id="results" hidden>
- <div id="book"></div>
- <div id="pager" class="tools"><button id="prev" aria-label="Previous">←</button><span id="counter"></span><button id="next" aria-label="Next">→</button></div>
- <div class="columns"><article><h2 id="heading"></h2><p id="count" class="small"></p><div id="list"></div><button id="more" hidden></button></article>
- <aside><h2 id="export"></h2><button class="primary" id="save"></button><button id="embed"></button><p class="small" id="note"></p></aside></div>
+<main>
+<section id="gate" data-state="idle">
+ <form id="search">
+  <label><span aria-hidden="true">@</span><input id="login" maxlength="39" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="GitHub username" required placeholder="username"></label>
+  <button class="primary" id="find">Find PRs</button>
+  <p id="status" role="status"></p>
+ </form>
+ <div id="glass"><div id="book"></div><i id="beam"></i></div>
+ <div id="led" aria-hidden="true"></div>
+ <div id="keys">
+  <div id="pager"><button id="prev" aria-label="Previous">←</button><span id="counter"></span><button id="next" aria-label="Next">→</button></div>
+  <div id="actions"><button id="save"></button><button id="embed"></button><button id="share"></button></div>
+ </div>
 </section>
-<dialog id="guide"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2>README</h2><p id="steps"></p><textarea id="snippet" rows="4" readonly aria-label="Markdown"></textarea><button id="copy" class="primary"></button></dialog>
-<footer><span id="privacy"></span><a href="https://github.com/FounderByAI">FounderByAI</a></footer>
-</main></body></html>
+</main>
+<section id="results" hidden><div class="wide">
+ <div id="top"><h2 id="heading"></h2><p id="count"></p></div>
+ <div id="list"></div><button id="more" hidden></button><p id="note"></p>
+</div></section>
+<footer><div class="wide"><span id="privacy"></span><a href="https://github.com/FounderByAI">FounderByAI</a></div></footer>
+<dialog id="guide"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2>README</h2><p id="steps"></p><textarea id="snippet" rows="4" readonly aria-label="Markdown"></textarea><button id="copy" class="primary"></button><p><a id="auto" target="_blank" rel="noopener" href="https://github.com/FounderByAI/open-source-passport#keep-it-up-to-date"></a></p></dialog>
+</body></html>

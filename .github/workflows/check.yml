@@ -9,24 +9,32 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    defaults:
+      run:
+        shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - run: node --test test/*.test.mjs
-      - name: Check desktop and mobile in Chrome
+      - name: Check desktop and mobile in Chromium, Firefox and WebKit
         run: |
           npm install --prefix "$RUNNER_TEMP/ui" --no-audit --no-fund --ignore-scripts --no-save playwright-core@1.56.1
           cp .github/checks/browser.mjs "$RUNNER_TEMP/ui/"
           python3 -m http.server 8147 --bind 127.0.0.1 > "$RUNNER_TEMP/site.log" 2>&1 &
           trap 'kill "$!" || true' EXIT
           curl -sSf --retry 5 --retry-connrefused http://127.0.0.1:8147/ -o /dev/null
-          CHROME_PATH="$(command -v google-chrome)" node "$RUNNER_TEMP/ui/browser.mjs"
-      - uses: actions/upload-artifact@v4
+          # Firefox requires HOME to be owned by the current container user.
+          export HOME="$(mktemp -d)"
+          for engine in chromium firefox webkit; do
+            BROWSER="$engine" node "$RUNNER_TEMP/ui/browser.mjs"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: browser-views
