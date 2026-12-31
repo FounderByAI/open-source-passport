@@ -2,7 +2,7 @@
 
 Turn public pull requests merged outside your own repositories into an illustrated passport. Export a page as an SVG or check whether a release tag contains a merge commit.
 
-[Open the live passport](https://founderbyai.github.io/open-source-passport/) · [Русская версия](https://founderbyai.github.io/open-source-passport/?lang=ru)
+[Open the live passport](https://founderbyai.github.io/open-source-passport/)
 
 ![Open passport with a photo page and six ink stamps](passport.svg)
 
@@ -41,7 +41,7 @@ jobs:
           git push
 ```
 
-Then add `![My open source passport](passport.svg)` to the README. Other inputs are `user`, `output` and `lang` (`en` or `ru`). To draw one locally, run `node generate.mjs username`. If needed, set `GITHUB_TOKEN` in the environment. The generator leaves the file unchanged if no merged contributions are found or the search is incomplete. Repository-level tags are checked before package-specific tags in a monorepo. A tag proves that the repository history includes the change, not which individual package contains it.
+Then add `![My open source passport](passport.svg)` to the README. Other inputs are `user`, `output` and `lang`. To draw one locally, run `node generate.mjs username`. If needed, set `GITHUB_TOKEN` in the environment. The generator leaves the file unchanged if no merged contributions are found or the search is incomplete. Repository-level tags are checked before package-specific tags in a monorepo. A tag proves that the repository history includes the change, not which individual package contains it.
 
 ## Data and limits
 
@@ -53,4 +53,6 @@ Search reads the public GitHub REST API from your browser. The username is sent 
 
 Serve this directory with `python3 -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8000). Run `node --test test/*.test.mjs` with Node.js 22 or newer. No build step. The browser checks in CI use simulated search results.
 
-[MIT](LICENSE) · FounderByAI. Fonts are under the [SIL Open Font License](fonts/OFL.txt).
+[MIT](LICENSE). Fonts are under the [SIL Open Font License](fonts/OFL.txt).
+
+Built by [Evgeny](https://github.com/FounderByAI) · [X](https://x.com/FounderByAI) · [Telegram](https://t.me/FounderByAI)
